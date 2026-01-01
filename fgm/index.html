@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FARMFGM.XYZ (FGM)</title>
+    <link rel="stylesheet" href="styles.css"> 
+
+    <meta name="title" content="FARMFGM.XYZ - Play & Earn">
+    <meta name="description" content="Manage your farm, grow crops, and earn FGM tokens at farmfgm.xyz">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://farmfgm.xyz/">
+    <meta property="og:title" content="FARMFGM.XYZ (FGM)">
+    <meta property="og:description" content="Start your farming journey and earn real rewards. Join now!">
+    <meta property="og:image" content="https://farmfgm.xyz/images/logo.png">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://farmfgm.xyz/">
+    <meta property="twitter:title" content="FARMFGM.XYZ (FGM)">
+    <meta property="twitter:description" content="Start your farming journey and earn real rewards. Join now!">
+    <meta property="twitter:image" content="https://farmfgm.xyz/images/logo.png">
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-H8RX4GGQGM"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-H8RX4GGQGM'); 
+    </script>
+</head>
+
+<body>
+    <script src="https://cdn.ethers.io/lib/ethers-5.2.esm.min.js"></script> 
+
+<audio id="background-music" loop>
+        <source src="music/music.mp3" type="audio/mpeg"> 
+    </audio>
+
+<div id="auth-overlay" class="auth-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 200000; justify-content: center; align-items: center;">
+    
+    <div class="auth-container" style="background: #2c3e50; padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; border: 2px solid #f1c40f; box-shadow: 0 0 20px rgba(241, 196, 15, 0.3); text-align: center;">
+        
+        <div style="margin-bottom: 25px;">
+            <img src="images/logo.png" alt="FGM Logo" style="width: 100px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5)); margin-bottom: 10px;">
+            <h2 style="color: #f1c40f; margin: 0; font-family: 'Segoe UI', sans-serif; letter-spacing: 1px; text-transform: uppercase;">FARMFGM.XYZ</h2>
+            <p style="color: #2ecc71; font-size: 13px; font-weight: bold; margin-top: 5px; letter-spacing: 0.5px;">PLAY • FARM • EARN</p>
+        </div>
+
+        <div class="auth-tabs" style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button id="tab-login" class="active" onclick="switchAuthTab('login')" style="flex: 1; padding: 10px; border-radius: 8px; cursor: pointer; border: none; font-weight: bold;">Login</button>
+            <button id="tab-signup" onclick="switchAuthTab('signup')" style="flex: 1; padding: 10px; border-radius: 8px; cursor: pointer; border: none; font-weight: bold;">Sign Up</button>
+        </div>
+
+        <div id="login-form" class="auth-form">
+            <h3 style="color: white; margin-bottom: 15px; font-size: 18px;">Welcome Back!</h3>
+            <input type="email" id="login-email" placeholder="Email Address" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: white;">
+            <input type="password" id="login-password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: white;">
+            <button class="btn-auth" onclick="handleAuth('login')" style="width: 100%; padding: 12px; background: #2ecc71; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">START FARMING</button>
+        </div>
+
+        <div id="signup-form" class="auth-form" style="display: none;">
+            <h3 style="color: white; margin-bottom: 15px; font-size: 18px;">Create Account</h3>
+            <input type="text" id="signup-name" placeholder="Farmer Name" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: white;">
+            <input type="email" id="signup-email" placeholder="Email Address" style="width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: white;">
+            <input type="password" id="signup-password" placeholder="Create Password" style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: white;">
+            <button class="btn-auth" onclick="handleAuth('signup')" style="width: 100%; padding: 12px; background: #3498db; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px;">REGISTER NOW</button>
+        </div>
+            
+            <p class="auth-footer">Your data will be synced across all devices.</p>
+        </div>
+    </div>
+<div id="loading-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#1a1a1a; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:150000; font-family: 'Segoe UI', sans-serif;">
+    
+    <div class="logo-loader-container" style="text-align:center;">
+        <img src="images/logo.png" alt="FGM Farm Logo" style="width:180px; filter: drop-shadow(0 0 15px rgba(46, 204, 113, 0.4)); animation: logoPulse 2s infinite ease-in-out;">
+        <h1 style="color: #f1c40f; margin-top: 20px; font-size: 24px; letter-spacing: 2px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">FARMFGM.XYZ</h1>
+    </div>
+
+    <div style="width:250px; background: #333; height:10px; border-radius:10px; margin-top:30px; border: 1px solid #444; overflow:hidden;">
+        <div id="loading-bar-fill" style="width:0%; height:100%; background: linear-gradient(90deg, #2ecc71, #27ae60); box-shadow: 0 0 10px #2ecc71; transition: width 0.4s ease;"></div>
+    </div>
+    
+    <p style="color:#aaa; margin-top:15px; font-size:14px; font-style:italic;" id="loading-text">Preparing your soil...</p>
+</div>
+
+<style>
+    @keyframes logoPulse {
+        0% { transform: scale(1); opacity: 0.9; }
+        50% { transform: scale(1.05); opacity: 1; }
+        100% { transform: scale(1); opacity: 0.9; }
+    }
+</style>
+
+    <div id="ui-overlay">
+        <div class="header-bar">
+            <span class="stat">💰 <span id="coins-display">0</span></span>
+            <span class="stat">
+                <img src="images/fgm_token_icon.png" alt="FGM Token" class="token-icon"> 
+                <span id="fgm-display">0.00</span>
+            </span>
+
+
+            <span class="stat energy-stat">
+                ⚡ <span id="energy-display">500</span>
+                <div class="energy-bar-container">
+                    <div id="energy-bar" class="energy-bar"></div>
+                </div>
+            </span>
+            <button id="main-menu-btn" onclick="openMenuModal()">≡ MENU</button>
+        </div>
+
+        <div id="selected-item-display" onclick="toggleInventory()">
+            <span class="item-icon">✋</span>
+            <span class="item-name">Hand</span>
+            <span class="item-count">∞</span>
+        </div>
+    </div> 
+
+    <div id="game-screens-container">
+        
+        <div id="farm-screen" class="game-screen" style="display:block;"> 
+            <h2>🚜 The Farm</h2>
+            <div id="farm-plots-container" class="plot-grid"></div>
+            <div class="upgrade-area">
+                <p>Total Soil: <span id="farm-soil-count">0</span></p>
+                <button id="farm-upgrade-btn" onclick="handleFarmExpansion()">
+                    Expand Farm: <span id="farm-cost">5 FGM (Adds 2 Soil)</span>
+                </button>
+                <p id="farm-max-msg" style="display:none; color: red;">MAX LEVEL REACHED!</p>
+            </div>
+           
+        </div> 
+               <div id="fruit-garden-screen" class="game-screen" style="display: none;">
+    <h2>🍎 Fruit Garden</h2>
+    <p>Plant trees and harvest fruits up to 4 times!</p>
+    
+    <div id="fruit-garden-plots-container" class="plot-grid"></div>
+    
+    <div id="fruit-garden-upgrade-info" class="upgrade-section"></div>
+</div>
+
+<div id="shop-screen" class="game-screen" style="display:none;">
+    <div class="shop-header">
+        <h2>🛒 The Market</h2>
+        <div class="shop-tabs">
+            <button id="buy-tab-btn" class="tab-btn active" onclick="switchShopTab('buy')">🛒 Buy Items</button>
+            <button id="sell-tab-btn" class="tab-btn" onclick="switchShopTab('sell')">💰 Sell for Coins</button>
+        </div>
+    </div>
+
+    <div id="buy-section" class="shop-content">
+        <div class="shop-category">
+            <h3>🌱 Farming Seeds</h3>
+            <div id="buy-seeds-container" class="items-list"></div>
+        </div>
+        
+        <div class="shop-category">
+            <h3>🍎 Fruit Garden Seeds</h3>
+            <div id="buy-fruit-seeds-container" class="items-list"></div>
+        </div>
+
+        <div class="shop-category">
+            <h3>🛠️ Farming Tools</h3>
+            <div id="buy-tools-container" class="items-list"></div>
+        </div>
+
+<div class="shop-category">
+    <h3>⚡ Purchase Energy</h3>
+    <div class="items-list">
+        <div class="shop-item" style="border: 2px solid #f1c40f;">
+            <span class="item-icon" style="font-size:35px;">⚡</span>
+            <b class="item-name">Energy (via Coins)</b>
+            <p class="item-price">1 Energy = 5 💰</p>
+            <button onclick="openQuantityModal('buy', 'EnergyCoins', 'coins')" class="buy-btn" style="background: #27ae60;">Buy with Coins</button>
+        </div>
+
+        <div class="shop-item" style="border: 2px solid #8e44ad;">
+            <span class="item-icon" style="font-size:35px;">⚡</span>
+            <b class="item-name">Energy (via FGM)</b>
+            <p class="item-price">25 Energy = 1 💎</p>
+            <button onclick="openQuantityModal('buy', 'EnergyFGM', 'fgm')" class="buy-btn" style="background: #8e44ad;">Buy with FGM</button>
+        </div>
+    </div>
+</div>
+
+    </div>
+
+    <div id="sell-section" class="shop-content" style="display:none;">
+        <div class="shop-category">
+            <h3>💰 Your Harvest & Resources</h3>
+            <p style="font-size: 0.8em; color: #666; margin-bottom: 10px;">Select quantity to sell your items for Coins.</p>
+            <div id="sell-for-coins-container" class="items-list sell-container"></div>
+        </div>
+    </div>
+</div>
+
+
+        
+      <div id="nft-collection-screen" class="screen" style="display:none;">
+    <div class="collection-header">
+        <h2>💎 NFT Collection</h2>
+        <p>Manage your unique tools and future boosters here.</p>
+    </div>
+    
+    <div id="nft-tools-container" class="nft-grid">
+        </div>
+
+    <hr>
+
+    <div class="boosters-section">
+        <h3>🚀 NFT Boosters</h3>
+        <div id="boosters-container" class="nft-grid">
+            <p class="coming-soon">Boosters coming soon...</p>
+        </div>
+    </div>
+
+    <button class="btn-back" onclick="showScreen('main')">Back to Farm</button>
+</div>
+
+        
+        <div id="inventory-screen" class="game-screen" style="display:none;">
+            <h2>🎒 Player Inventory</h2>
+            <button class="nav-button" onclick="toggleInventory()">🎒 Back to Game</button>
+            <h3>🛠️ Tools & Equipment</h3>
+            <div id="inventory-tools-container" class="items-list category-view"></div>
+            <h3>🌱 Seeds</h3>
+            <div id="inventory-seeds-container" class="items-list category-view"></div>
+            <h3>📦 Crops & Resources</h3>
+            <div id="inventory-crops-container" class="items-list category-view"></div>
+        </div> 
+       <div id="vip-shop-modal" class="modal-overlay" style="display: none;">
+    <div class="vip-shop-container">
+        <button class="close-btn" onclick="closeVIPShop()">×</button>
+        <div class="vip-header">
+            <img src="images/logo.png" alt="Logo" class="vip-logo">
+            <h2>👑 VIP PASS</h2>
+            <p>Unlock Premium Farming Benefits</p>
+        </div>
+
+<div class="vip-plans">
+    <div class="vip-card">
+        <h3>3 MONTHS</h3>
+        <div class="price">15 <span>USDC</span></div>
+        <ul>
+            <li>⚡ 1,000 Max Energy</li>
+            <li>⏩ 1 Min Energy Refill</li>
+            <li>🛠️ 2 Crafting Slots</li>
+            <li>💰 2x Task Rewards</li>
+        </ul>
+        <button onclick="buyVIP(3, 15)">BUY FOR 15 USDC</button>
+    </div>
+
+    <div class="vip-card featured">
+        <div class="badge">BEST VALUE</div>
+        <h3>6 MONTHS</h3>
+        <div class="price">25 <span>USDC</span></div>
+        <ul>
+            <li>⚡ 1,000 Max Energy</li>
+            <li>⏩ 1 Min Energy Refill</li>
+            <li>🛠️ 2 Crafting Slots</li>
+            <li>💰 2x Task Rewards</li>
+        </ul>
+        <button onclick="buyVIP(6, 25)">BUY FOR 25 USDC</button>
+    </div>
+
+    <div class="vip-card">
+        <h3>1 YEAR</h3>
+        <div class="price">40 <span>USDC</span></div>
+        <ul>
+            <li>⚡ 1,000 Max Energy</li>
+            <li>⏩ 1 Min Energy Refill</li>
+            <li>🛠️ 2 Crafting Slots</li>
+            <li>💰 2x Task Rewards</li>
+        </ul>
+        <button onclick="buyVIP(12, 40)">BUY FOR 40 USDC</button>
+    </div>
+</div>
+
+
+        <p class="vip-footer">Payments are processed manually via USDC transaction hash.</p>
+    </div>
+</div>
+
+<div id="exchange-screen" class="game-screen" style="display:none;">
+    <div class="exchange-header">
+        <h2>⚔️ Ronin Exchange & USDC Hub</h2>
+    </div>
+
+    <div class="exchange-balance-grid" style="display: flex; gap: 10px; margin-bottom: 15px;">
+        <div class="bal-card" style="flex: 1; background: #fdf2e9; padding: 12px; border-radius: 12px; text-align: center; border: 2px solid #e67e22;">
+            <small style="color: #666; font-size: 0.75rem;">FGM Balance</small>
+            <h3 id="ex-fgm-val" style="margin: 5px 0; color: #d35400;">0.00</h3>
+        </div>
+        <div class="bal-card" style="flex: 1; background: #eef5ff; padding: 12px; border-radius: 12px; text-align: center; border: 2px solid #1273ea;">
+            <small style="color: #666; font-size: 0.75rem;">USDC Balance</small>
+            <h3 id="ex-usdc-val" style="margin: 5px 0; color: #1273ea;">$0.00</h3>
+        </div>
+    </div>
+<div id="ex-vip-status-box" style="margin-bottom: 15px; padding: 10px; border-radius: 10px; display: none; text-align: center; background: linear-gradient(135deg, #fff9e6, #fdf2e9); border: 1px solid #f1c40f;">
+    <span style="font-size: 1.2rem;">👑</span> 
+    <strong style="color: #d4ac0d;">VIP MEMBER</strong>
+    <div id="vip-expiry-display" style="font-size: 0.75rem; color: #7f8c8d; margin-top: 3px;">
+        Expires: 00/00/0000
+    </div>
+</div>
+
+    <div style="margin-bottom: 15px;">
+        <button onclick="openVIPShop()" style="width: 100%; background: linear-gradient(135deg, #f1c40f, #f39c12); color: #000; border: none; padding: 10px; border-radius: 10px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 15px rgba(241, 196, 15, 0.3);">
+            <span>👑</span> BUY VIP PASS WITH USDC <span>👑</span>
+        </button>
+    </div>
+
+    <button id="connect-wallet-btn" class="btn-ronin" onclick="connectWallet()" style="width: 100%; margin-bottom: 15px;">
+        🔗 Connect Ronin Wallet
+    </button>
+
+    <div class="exchange-actions-list">
+        <div class="swap-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+            <button class="btn-swap" onclick="convertFGMtoUSDC()" style="background: #28a745; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                💎 FGM to USDC
+            </button>
+            <button class="btn-swap" onclick="convertUSDCtoFGM()" style="background: #17a2b8; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                🔄 USDC to FGM
+            </button>
+        </div>
+
+        <button class="btn-ex withdraw" onclick="handleUSDCWithdraw()" style="width: 100%; margin-bottom: 8px;">
+            📤 Withdraw USDC to Ronin
+        </button>
+        <button class="btn-ex deposit" onclick="showDepositAddress()" style="width: 100%; margin-bottom: 8px;">
+            📥 Deposit USDC (Admin Address)
+        </button>
+        <button class="btn-ex exchange-coins" onclick="buyCoinsWithFGM()" style="width: 100%;">
+            🪙 Exchange FGM to Coins
+        </button>
+    </div>
+
+    <div class="history-card" style="margin-top: 20px;">
+        <h3>📋 Wallet History (USDC)</h3>
+        <div class="table-container">
+            <table class="history-table" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f4f4f4;">
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="transaction-history-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+
+        <div id="task-board-screen" class="game-screen" style="display: none;">
+            <h2>📋 Daily Task Board</h2>
+            <p id="reset-time-info">Loading reset time...</p>
+            <div id="tasks-list-container" class="full-page-list"></div>
+        </div> 
+        
+        <div id="trees-screen" class="game-screen" style="display: none;">
+            <h2>🌳 Woodcutting Area</h2>
+            <div id="woodcutting-list-container" class="tree-grid"></div>
+            <button class="btn btn-upgrade-trees" onclick="upgradeWoodcuttingArea()">➕ Upgrade Trees (Cost: 10 FGM)</button>
+        </div>
+        
+        <div id="mining-screen" class="game-screen" style="display: none;">
+            <h2>⛏️ The Mine</h2>
+            <div id="mining-tool-selection"><p>Selected Tool: <span id="selected-tool-display-mining">Hand</span></p></div>
+            <div id="mining-list-container" class="resource-list-container"></div>
+            <div id="mining-upgrade-info"></div>
+        </div>
+
+        <div id="crafting-screen" class="game-screen" style="display: none;">
+            <h2>🛠️ The Workshop (Crafting)</h2>
+            <p>Use Resources to craft Tools and Items.</p>
+            <div id="crafting-recipes-container" class="items-list"></div>
+        </div>
+
+<div id="menu-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+        <h3>Game Menu</h3>
+        <button onclick="showScreen('farm'); closeModal('menu-modal')">🚜 1. Farm</button>
+        <button onclick="showScreen('fruit-garden'); closeModal('menu-modal')">🍎 2. Fruit Garden</button>
+        <button onclick="showScreen('trees'); closeModal('menu-modal')">🌳 3. Woodcutting</button>
+        <button onclick="showScreen('mining'); closeModal('menu-modal')">⛏️ 4. Mining</button>
+        <button onclick="showScreen('crafting'); closeModal('menu-modal')">🛠️ 5. Crafting</button>
+        <button onclick="showScreen('shop'); closeModal('menu-modal')">🛒 6. Shop</button>
+        <button onclick="showScreen('nft-collection-screen'); closeModal('menu-modal')">💎 7. NFT Collection</button>
+        <button onclick="toggleInventory(); closeModal('menu-modal')">🎒 8. Inventory</button>
+        <button onclick="showScreen('exchange'); closeModal('menu-modal')">🔄 9. Exchange</button>
+        
+        <button onclick="openVIPShop(); closeModal('menu-modal')" style="background: linear-gradient(135deg, #f1c40f, #f39c12); color: #000; font-weight: bold; border: 2px solid #fff;">
+            👑 10. VIP SHOP (Premium)
+        </button>
+
+        <button onclick="showScreen('task-board'); closeModal('menu-modal')">📋 11. Tasks</button>
+        <button onclick="openProfileModal(); closeModal('menu-modal')" class="menu-btn">👤 12. Farmer Profile</button>
+        <button class="btn btn-reward btn-energy-ad" onclick="handleAdForEnergy()">⚡ 13. Ad for Energy</button>
+        <button id="menu-play-music-btn" class="btn" onclick="toggleMusic()">▶️ 14. Play Music</button>
+        
+        <button class="btn btn-discord" onclick="window.open('https://discord.gg/RNxnEnmyTv', '_blank')">🎮 15. Discord Server</button>
+        
+        <button class="btn btn-danger" onclick="logoutPlayer()">🚪 16. Logout Account</button>
+        
+        <button id="admin-btn" style="display:none; background: #2c3e50; color: yellow;" onclick="showScreen('admin-panel-screen'); loadAdminPanel(); closeModal('menu-modal')">
+            🛠️ Admin Panel
+        </button>
+
+        <button onclick="closeModal('menu-modal')" class="close-btn">❌ Close</button>
+    </div>
+</div>
+
+
+<div id="profile-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content profile-popup">
+        <span class="close-btn" onclick="closeProfileModal()">&times;</span>
+        <h2>🚜 Farmer Identity</h2>
+        <hr>
+        
+        <div class="profile-info">
+            <p><strong>Farmer Name:</strong> <span id="prof-name">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="prof-email">Loading...</span></p>
+            
+            <div class="profile-level-section" style="margin-top: 20px; padding: 10px; background: #fff8dc; border-radius: 10px; border: 1px solid #d2b48c;">
+                <p style="margin: 0; font-weight: bold; color: #2e8b57;">⭐ Level: <span id="level-display-pop">1</span></p>
+                <div class="xp-bar-container-pop" style="width: 100%; height: 20px; background: #333; border-radius: 10px; margin-top: 5px; position: relative; overflow: hidden; border: 2px solid #8b4513;">
+                    <div id="xp-bar-pop" style="width: 0%; height: 100%; background: linear-gradient(90deg, #3498db, #2ecc71); transition: width 0.5s;"></div>
+                    <span id="xp-text-pop" style="position: absolute; width: 100%; text-align: center; top: 2px; font-size: 11px; color: white; font-weight: bold;">0 / 100 XP</span>
+                </div>
+            </div>
+
+            <p style="margin-top: 15px;"><strong>Password:</strong> <span class="pass-dots">********</span></p>
+        </div>
+        
+        <button class="btn-auth" onclick="closeProfileModal()" style="margin-top: 15px;">Back to Farm</button>
+    </div>
+</div>
+<div id="admin-panel-screen" class="game-screen" style="display:none; background: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    
+    <div class="admin-header" style="background: #2c3e50; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        <h3 style="margin: 0;">🛠️ FGM Control Center</h3>
+        <button onclick="showScreen('farm')" style="background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">Exit Admin</button>
+    </div>
+<div id="admin-stats-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px;">
+    <div class="stat-card" style="background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #3498db; text-align: center;">
+        <span style="font-size: 18px;">👥</span>
+        <div style="font-size: 0.65rem; color: #666;">Total Players</div>
+        <h3 id="stat-total-players" style="margin: 5px 0; font-size: 1.1rem;">0</h3>
+    </div>
+    
+    <div class="stat-card" style="background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #f1c40f; text-align: center;">
+        <span style="font-size: 18px;">👑</span>
+        <div style="font-size: 0.65rem; color: #666;">Active VIPs</div>
+        <h3 id="stat-total-vips" style="margin: 5px 0; font-size: 1.1rem;">0</h3>
+    </div>
+
+    <div class="stat-card" style="background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #2ecc71; text-align: center;">
+        <span style="font-size: 18px;">💵</span>
+        <div style="font-size: 0.65rem; color: #666;">Total USDC</div>
+        <h3 id="stat-total-usdc" style="margin: 5px 0; font-size: 1.1rem; color: #27ae60;">$0</h3>
+    </div>
+
+    <div class="stat-card" style="background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #9b59b6; text-align: center;">
+        <span style="font-size: 18px;">💎</span>
+        <div style="font-size: 0.65rem; color: #666;">Total FGM</div>
+        <h3 id="stat-total-fgm" style="margin: 5px 0; font-size: 1.1rem; color: #8e44ad;">0</h3>
+    </div>
+
+    <div class="stat-card" style="background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #e67e22; text-align: center;">
+        <span style="font-size: 18px;">🪙</span>
+        <div style="font-size: 0.65rem; color: #666;">Total Coins</div>
+        <h3 id="stat-total-coins" style="margin: 5px 0; font-size: 1.1rem; color: #d35400;">0</h3>
+    </div>
+
+    <div class="stat-card" style="background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #e74c3c; text-align: center;">
+        <span style="font-size: 18px;">🚫</span>
+        <div style="font-size: 0.65rem; color: #666;">Banned Users</div>
+        <h3 id="stat-total-banned" style="margin: 5px 0; font-size: 1.1rem; color: #c0392b;">0</h3>
+    </div>
+</div>
+
+
+<div style="background: white; padding: 15px; border-radius: 12px; margin: 15px; border-left: 6px solid #3498db; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+    <h4 style="margin: 0 0 10px 0; color: #2c3e50;">🔍 Player Inspector</h4>
+    
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;">
+        <select id="inspect-method" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+            <option value="uid">Search by UID</option>
+            <option value="email">Search by Gmail</option>
+            <option value="username">Search by Username</option>
+        </select>
+        
+        <div style="display: flex; gap: 5px;">
+            <input type="text" id="inspect-input" placeholder="Enter details..." style="padding: 8px; border: 1px solid #ddd; border-radius: 5px; flex: 1;">
+            <button onclick="inspectPlayer()" style="background: #3498db; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">Search</button>
+        </div>
+    </div>
+
+   <div id="player-data-display" style="display: none; background: #f8f9fa; padding: 10px; border-radius: 8px; font-size: 0.85rem; border: 1px solid #eee;">
+    <p><strong>Full Name:</strong> <span id="view-name">--</span></p>
+    <p><strong>UID:</strong> <span id="view-uid" style="font-size: 0.7rem; color: #666;">--</span></p>
+    
+    <p><strong>Player Level:</strong> <span id="view-level" style="font-weight: bold; color: #3498db;">--</span></p>
+    
+    <p><strong>Status:</strong> <span id="view-vip">--</span></p>
+    <p><strong>Balances:</strong> <span id="view-balances" style="color: #27ae60;">--</span></p>
+    <div style="margin-top: 5px;">
+        <strong>Inventory:</strong>
+        <div id="view-inventory" style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px;"></div>
+    </div>
+</div>
+
+
+
+   <div style="background: white; padding: 15px; border-radius: 12px; margin: 15px; border-left: 6px solid #2ecc71; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+    <h4 style="margin: 0 0 10px 0; color: #2c3e50;">🎁 Give Reward to Player</h4>
+    <div style="display: grid; gap: 8px;">
+        <input type="text" id="reward-uid" placeholder="👤 Enter Player UID" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+        
+        <div style="display: flex; gap: 5px;">
+            <select id="reward-type" onchange="toggleItemInput()" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px; flex: 1;">
+                <option value="coins">💰 Coins (Game)</option>
+                <option value="fgm">💎 FGM Token</option>
+                <option value="energy">⚡ Energy</option>
+                <option value="usdc">💵 USDC (Wallet)</option>
+                <option value="item">🎒 Inventory Item</option>
+            </select>
+            <input type="number" id="reward-amount" placeholder="Qty" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px; width: 80px;">
+        </div>
+
+        <select id="reward-item-name" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px; display: none;">
+            <optgroup label="🛠️ Tools">
+                <option value="Axe">🪓 Axe</option>
+                <option value="Pickaxe">⛏️ Pickaxe</option>
+                <option value="Shears">✂️ Shears</option>
+                <option value="Water Can">💧 Water Can</option>
+            </optgroup>
+            <optgroup label="🌱 Seeds">
+                <option value="Wheat Seed">🌾 Wheat Seed</option>
+                <option value="Corn Seed">🌽 Corn Seed</option>
+                <option value="Carrot Seed">🥕 Carrot Seed</option>
+                <option value="Potato Seed">🥔 Potato Seed</option>
+                <option value="Onion Seed">🧅 Onion Seed</option>
+                <option value="Lemon_Seed">🍋 Lemon Seed</option>
+                <option value="Banana_Seed">🍌 Banana Seed</option>
+                <option value="Orange_Seed">🍊 Orange Seed</option>
+                <option value="Apple_Seed">🍎 Apple Seed</option>
+            </optgroup>
+            <optgroup label="🌾 Harvested Items">
+                <option value="Wheat">🌾 Wheat</option>
+                <option value="Corn">🌽 Corn</option>
+                <option value="Carrot">🥕 Carrot</option>
+                <option value="Potato">🥔 Potato</option>
+                <option value="Onion">🧅 Onion</option>
+                <option value="Wood">🪵 Wood</option>
+                <option value="Stone">🪨 Stone</option>
+            </optgroup>
+            <optgroup label="🍹 Products & Food">
+                <option value="Lemon_Juice">🍹 Lemon Juice</option>
+                <option value="Orange_Juice">🍹 Orange Juice</option>
+                <option value="Apple_Juice">🍹 Apple Juice</option>
+                <option value="Banana_Juice">🍹 Banana Juice</option>
+                <option value="Bread">🍞 Bread</option>
+                <option value="Cake">🍰 Fruit Cake</option>
+                <option value="Flour">🥡 Flour</option>
+            </optgroup>
+        </select>
+
+        <button onclick="sendRewardWithCheck()" style="background: #2ecc71; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+            🚀 Send Reward Now
+        </button>
+    </div>
+</div>
+
+<script>
+// اس فنکشن کو اپ ڈیٹ کریں تاکہ وہ ڈراپ ڈاؤن کو دکھائے یا چھپائے
+function toggleItemInput() {
+    const type = document.getElementById('reward-type').value;
+    const itemSelect = document.getElementById('reward-item-name');
+    // اگر 'item' سلیکٹ ہو تو ڈراپ ڈاؤن دکھائیں
+    itemSelect.style.display = (type === 'item') ? 'block' : 'none';
+}
+</script>
+
+
+  <div style="background: white; padding: 15px; border-radius: 12px; margin: 15px; border-left: 6px solid #f1c40f; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+    <h4 style="margin: 0 0 10px 0; color: #2c3e50;">👑 VIP Access Control (Days)</h4>
+    <div style="display: grid; gap: 8px;">
+        <input type="text" id="vip-admin-uid" placeholder="Enter Player UID" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+        
+        <select id="vip-admin-duration" style="padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+            <option value="1">1 Day (Trial)</option>
+            <option value="2">2 Days (Trial)</option>
+            <option value="7">1 Week VIP</option>
+            <option value="30">1 Month VIP</option>
+            <option value="90">3 Months VIP</option>
+            <option value="0">❌ Remove VIP Status</option>
+        </select>
+        
+        <button onclick="adminSetVIPStatus()" style="background: #f1c40f; color: #2c3e50; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+            Update VIP Status
+        </button>
+    </div>
+</div>
+
+    <div style="padding: 15px;">
+        <button onclick="sendGlobalReward()" style="background: #2c3e50; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 10px;">🌍 Send to ALL Players (Global)</button>
+        <button onclick="adminBanPlayer()" style="background: #000; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%;">🚫 Ban Player by UID</button>
+    </div>
+</div>
+
+
+<script>
+    // اگر 'Item' منتخب ہو تو نام والا باکس دکھائیں
+    document.getElementById('reward-type').addEventListener('change', function() {
+        document.getElementById('reward-item-name').style.display = this.value === 'item' ? 'block' : 'none';
+    });
+</script>
+
+    <div style="padding: 15px; max-width: 600px; margin: 0 auto;">
+        
+        <div style="background: white; padding: 15px; border-radius: 12px; margin-bottom: 20px; border-left: 6px solid #3498db; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+            <h4 style="margin: 0; color: #2c3e50;">⏳ Pending Transactions</h4>
+            <p style="margin: 5px 0 0; font-size: 13px; color: #666;">
+                Verify the <b>Transaction Hash</b> (for Deposits) or <b>Wallet Address</b> (for Withdrawals) before taking action.
+            </p>
+        </div>
+
+        <div id="admin-pending-list" style="display: grid; gap: 15px;">
+            <div style="text-align: center; padding: 40px;">
+                <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px;"></div>
+                <p style="color: #666;">Fetching requests from Firebase...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .admin-card {
+        transition: transform 0.2s ease;
+    }
+    .admin-card:hover {
+        transform: translateY(-2px);
+    }
+</style>
+
+
+
+<div id="quantity-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content professional-modal">
+        <h3 id="modal-title">Select Quantity</h3>
+        <p id="modal-item-info" style="margin-bottom: 15px; color: #555;"></p> 
+
+        <div class="modal-input-group" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px;">
+            <button onclick="adjustQuantity(-1)" class="control-btn" style="padding: 10px 15px;">-</button>
+            <input type="number" id="quantity-input" min="1" value="1" style="width: 60px; text-align: center; padding: 10px; font-size: 1.2em;">
+            <button onclick="adjustQuantity(1)" class="control-btn" style="padding: 10px 15px;">+</button>
+            <button onclick="setMaxQuantity()" class="max-btn" style="padding: 10px; background: #ffc107; border: none; border-radius: 4px; cursor: pointer;">MAX</button>
+        </div>
+
+        <div class="modal-buttons" style="display: flex; flex-direction: column; gap: 10px;">
+            <button id="confirm-button" class="btn btn-success" style="width: 100%; padding: 12px;">Confirm Action</button>
+            <button onclick="closeModal('quantity-modal')" class="btn btn-danger" style="width: 100%; padding: 10px; background: #666;">Cancel</button>
+        </div>
+    </div>
+</div> <div id="level-up-modal" class="modal-overlay" style="display:none; position: fixed; z-index: 10000; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); display:none; justify-content:center; align-items:center;">
+    <div class="level-up-card" style="background: #f1c40f; padding: 40px; border-radius: 20px; text-align: center; border: 5px solid white; min-width: 250px;">
+        <h1 style="color: white; margin: 0;">🎉 LEVEL UP!</h1>
+        <div style="font-size: 60px; font-weight: bold; color: #2c3e50; margin: 20px 0;">
+            LEVEL <span id="new-level-number">0</span>
+        </div>
+        <p id="level-reward-text" style="font-size: 18px; font-weight: bold; color: #d35400;"></p>
+        <button onclick="closeLevelUpPopup()" style="background: #2ecc71; color: white; border: none; padding: 15px 30px; border-radius: 10px; font-size: 20px; cursor: pointer; margin-top: 20px;">
+            CLAIM REWARD
+        </button>
+    </div>
+</div>
+<div id="vip-success-modal" class="success-overlay" style="display: none;">
+    <div class="success-content">
+        <div class="confetti-container" id="confetti"></div>
+        <div class="crown-icon">👑</div>
+        <h2 class="congrats-text">CONGRATULATIONS!</h2>
+        <p class="vip-welcome">Welcome to the Elite Circle</p>
+        <div class="vip-badge-display">PREMIUM FARMER</div>
+        <div class="benefit-list-success">
+            <span>⚡ Max Energy: 1000</span>
+            <span>⏩ Fast Refill: 1 Min</span>
+            <span>💰 Double Rewards active!</span>
+        </div>
+        <button class="ok-btn" onclick="closeSuccessModal()">LET'S FARM!</button>
+    </div>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBor6AjnQw80kwlkZ7PksjMRuJ8mzD4QZc",
+    authDomain: "farm-game-money.firebaseapp.com", 
+    databaseURL: "https://farm-game-money-default-rtdb.firebaseio.com",
+    projectId: "farm-game-money",
+    storageBucket: "farm-game-money.firebasestorage.app",
+    messagingSenderId: "456485362918",
+    appId: "1:456485362918:web:df978bcad36270fe63af27",
+    measurementId: "G-S088S1J6C8"
+  };
+
+  // 1. فائر بیس کو شروع کریں
+  firebase.initializeApp(firebaseConfig);
+  
+  // 2. گلوبل ویری ایبلز سیٹ کریں تاکہ دوسری JS فائلز انہیں استعمال کر سکیں
+  window.auth = firebase.auth();
+  window.database = firebase.database();
+
+  // 3. لاگ ان یاد رکھنے کی سیٹنگ (Persistence)
+  window.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .then(() => {
+        console.log("✅ Firebase Persistence: LOCAL");
+    })
+    .catch((error) => {
+        console.error("❌ Persistence Error:", error);
+    });
+
+  console.log("🚀 Firebase Initialized Successfully!");
+</script>
+
+<script src="wallat.js"></script> 
+<script src="admin.js"></script>
+<script src="game.js"></script>
